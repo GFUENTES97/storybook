@@ -4,8 +4,10 @@ import { AppLayout } from "./components/AppLayout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AdminPage } from "./pages/AdminPage";
 import { DashboardPage } from "./pages/DashboardPage";
+import { EditorPage } from "./pages/EditorPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { LoginPage } from "./pages/LoginPage";
+import { PresentationPage } from "./pages/PresentationPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 
@@ -64,6 +66,15 @@ export function App() {
             }
           />
           <Route path="/restablecer-contrasena" element={<ResetPasswordPage />} />
+          <Route path="/s/:token" element={<PresentationPage mode="public" />} />
+          <Route
+            path="/preview/:id"
+            element={
+              <RequireAuth>
+                <PresentationPage mode="preview" />
+              </RequireAuth>
+            }
+          />
 
           <Route
             element={
@@ -73,6 +84,7 @@ export function App() {
             }
           >
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/editar/:id" element={<EditorPage />} />
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route
               path="/admin"

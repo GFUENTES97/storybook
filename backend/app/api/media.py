@@ -72,7 +72,7 @@ def presign_upload(
     projected = current_user.storage_used_bytes + int(pending_bytes or 0) + requested_bytes
     if projected > current_user.storage_quota_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=(
                 "Has alcanzado tu cuota de almacenamiento. "
                 "Contacta con el administrador o elimina fotos."
@@ -136,7 +136,7 @@ def confirm_upload(
 
     if current_user.storage_used_bytes + asset.total_bytes > current_user.storage_quota_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail="Cuota de almacenamiento superada.",
         )
 
