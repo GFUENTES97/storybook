@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     r2_key_prefix: str = "prod"
     r2_access_key_id: str = ""
     r2_secret_access_key: str = ""
-    r2_backup_bucket_name: str = "storybook-backups"
+    r2_backup_bucket_name: str = "storybook-storage"
     backup_encryption_key: str = ""
 
     @property

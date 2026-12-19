@@ -54,7 +54,7 @@ def test_encrypted_sqlite_backup_restore_and_retention(tmp_path: Path) -> None:
         app_env="prod",
         r2_key_prefix="prod",
         database_url=f"sqlite:///{src_db}",
-        r2_backup_bucket_name="storybook-backups",
+        r2_backup_bucket_name="storybook-storage",
         backup_encryption_key="clave-super-secreta-para-backups-2026",
     )
     fake_s3 = FakeBackupS3()
@@ -62,9 +62,12 @@ def test_encrypted_sqlite_backup_restore_and_retention(tmp_path: Path) -> None:
     fake_s3.objects[old_key] = (b"old", datetime.now(UTC) - timedelta(days=45))
 
     result = backup_sqlite_to_r2(settings=settings, s3_client=fake_s3, retention_days=30)
-    assert result["bucket"] == "storybook-backups"
+    assert result["bucket"] == "storybook-storage"
     assert result["pruned_old_backups"] == 1
     assert old_key not in fake_s3.objects
+    # Sufijo aleatorio de 128 bits (32 hex) para defensa en profundidad en bucket compartido
+    suffix = result["key"].removesuffix(".db.gz.enc").rsplit("-", 1)[-1]
+    assert len(suffix) == 32
 
     # Restauración correcta
     restored_db = tmp_path / "restored.db"
@@ -83,7 +86,7 @@ def test_encrypted_sqlite_backup_restore_and_retention(tmp_path: Path) -> None:
         app_env="prod",
         r2_key_prefix="prod",
         database_url=f"sqlite:///{src_db}",
-        r2_backup_bucket_name="storybook-backups",
+        r2_backup_bucket_name="storybook-storage",
         backup_encryption_key="otra-clave-distinta-muy-larga-999",
     )
     with pytest.raises(InvalidTag):

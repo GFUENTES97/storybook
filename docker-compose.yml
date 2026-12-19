@@ -17,7 +17,7 @@ services:
     volumes:
       - ./data:/app/data
     networks:
-      - gastos_default
+      - proxy_net
     logging:
       driver: json-file
       options:
@@ -25,5 +25,5 @@ services:
         max-file: "3"
 
 networks:
-  gastos_default:
+  proxy_net:
     external: true

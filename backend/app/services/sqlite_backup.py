@@ -97,7 +97,7 @@ def backup_sqlite_to_r2(
     source_path = resolve_sqlite_path(settings.database_url)
     prefix = f"{settings.effective_r2_prefix}/sqlite-backups"
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    rand_suffix = secrets.token_hex(6)
+    rand_suffix = secrets.token_hex(16)
     object_key = f"{prefix}/storybook-{stamp}-{rand_suffix}.db.gz.enc"
 
     with tempfile.TemporaryDirectory() as tmp:
