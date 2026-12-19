@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     database_url: str = Field(default_factory=lambda: f"sqlite:///{DEFAULT_DB_PATH}")
     frontend_dist_dir: str = ""
 
+    # Auth & Quotas
+    session_cookie_name: str = "storybook_session"
+    session_ttl_days: int = 30
+    default_user_quota_bytes: int = 1_073_741_824  # 1 GB
+
     # Cloudflare R2
     r2_account_id: str = ""
     r2_bucket_name: str = "storybook-storage"
@@ -52,6 +57,18 @@ class Settings(BaseSettings):
     def effective_r2_prefix(self) -> str:
         prefix = self.r2_key_prefix.strip("/")
         return prefix or self.app_env
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.app_env in ("pre", "prod")
+
+    @property
+    def public_app_origin(self) -> str:
+        if self.app_env == "local":
+            return "http://localhost:5173"
+        domain = self.pre_app_domain if self.app_env == "pre" else self.app_domain
+        cleaned = domain.strip().removeprefix("https://").removeprefix("http://").rstrip("/")
+        return f"https://{cleaned}"
 
     @property
     def allowed_cors_origins(self) -> list[str]:

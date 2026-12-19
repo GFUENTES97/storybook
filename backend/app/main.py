@@ -1,11 +1,14 @@
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.admin import router as admin_router
+from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.core.config import Settings, get_settings
+from app.core.security import verify_csrf_origin
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -15,9 +18,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=cfg.app_version,
         docs_url="/api/docs" if cfg.app_env != "prod" else None,
         redoc_url=None,
+        dependencies=[Depends(verify_csrf_origin)],
     )
 
     app.include_router(health_router, prefix="/api")
+    app.include_router(auth_router, prefix="/api")
+    app.include_router(admin_router, prefix="/api")
 
     dist_dir = Path(cfg.frontend_dist_dir) if cfg.frontend_dist_dir else None
     if dist_dir and dist_dir.is_dir():
