@@ -12,6 +12,8 @@ from app.core.config import get_settings
 from app.core.database import SessionLocal
 from app.core.security import hash_password
 from app.models.auth import User
+from app.services.media_cleanup import purge_expired_media
+from app.services.r2 import R2Service
 
 
 def create_or_update_admin(
@@ -76,6 +78,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Actualiza contraseña/rol si el usuario ya existe",
     )
 
+    subparsers.add_parser(
+        "cleanup-media",
+        help="Purga subidas pendientes >24h y elementos en papelera >30 días en R2",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "create-admin":
         with SessionLocal() as db:
@@ -91,6 +98,13 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"Admin {status_label}: {user.email} "
             f"(id={user.id}, cuota={user.storage_quota_bytes} B)"
+        )
+    elif args.command == "cleanup-media":
+        with SessionLocal() as db:
+            stats = purge_expired_media(db, R2Service())
+        print(
+            f"Limpieza completada: {stats['purged_assets']} activos, "
+            f"{stats['deleted_r2_objects']} objetos eliminados de R2."
         )
     return 0
 

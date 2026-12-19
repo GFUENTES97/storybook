@@ -4,7 +4,7 @@ import { AppLayout } from "./components/AppLayout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { AdminPage } from "./pages/AdminPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import { LibraryPlaceholderPage } from "./pages/LibraryPlaceholderPage";
+import { LibraryPage } from "./pages/LibraryPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
@@ -73,7 +73,7 @@ export function App() {
             }
           >
             <Route path="/" element={<DashboardPage />} />
-            <Route path="/biblioteca" element={<LibraryPlaceholderPage />} />
+            <Route path="/biblioteca" element={<LibraryPage />} />
             <Route
               path="/admin"
               element={
