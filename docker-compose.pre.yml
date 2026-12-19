@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    container_name: storybook-pre
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: pre
+      R2_KEY_PREFIX: pre
+      UVICORN_WORKERS: "1"
+      DATABASE_URL: sqlite:////app/data/storybook.db
+      FRONTEND_DIST_DIR: /app/frontend_dist
+    expose:
+      - "8000"
+    mem_limit: 256m
+    volumes:
+      - ./data:/app/data
+    networks:
+      - gastos_default
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  gastos_default:
+    external: true
